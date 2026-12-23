@@ -15,11 +15,10 @@ concurrency:
   group: 'pages'
   cancel-in-progress: true
 
+# Building and deploying are separate jobs so that when GitHub's Pages service fails, "Re-run failed jobs"
+# repeats only the deployment, using the artifact already built.
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -53,10 +52,43 @@ jobs:
         with:
           path: './dist'
 
+      - name: Gather the old and new sitemaps
+        run: |
+          mkdir "$RUNNER_TEMP/sitemaps"
+          cp dist/sitemap.xml "$RUNNER_TEMP/sitemaps/current.xml"
+          # IndexNow looks for its key file beside the new sitemap.
+          find dist -maxdepth 1 -name '*.txt' ! -name robots.txt -exec cp {} "$RUNNER_TEMP/sitemaps/" \;
+          cp "$RUNNER_TEMP/previous-sitemap.xml" "$RUNNER_TEMP/sitemaps/previous.xml" || true
+
+      - name: Keep what the search engine notice needs
+        uses: actions/upload-artifact@v7
+        with:
+          name: sitemaps
+          path: ${{ runner.temp }}/sitemaps
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
 
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: sitemaps
+          path: sitemaps
+
       - name: Tell search engines about new and changed pages (IndexNow)
         continue-on-error: true
-        run: node scripts/indexnow.mjs "$RUNNER_TEMP/previous-sitemap.xml" dist/sitemap.xml
+        run: node scripts/indexnow.mjs sitemaps/previous.xml sitemaps/current.xml
