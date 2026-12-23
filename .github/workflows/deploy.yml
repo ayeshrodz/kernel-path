@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  # A deployment that has started is left to finish; the newest waiting run goes next.
+  cancel-in-progress: false
 
 # Building and deploying are separate jobs so that when GitHub's Pages service fails, "Re-run failed jobs"
 # repeats only the deployment, using the artifact already built.
@@ -51,6 +52,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: './dist'
+          # The default is one day; keep it longer so a failed deployment can still be re-run.
+          retention-days: 14
 
       - name: Gather the old and new sitemaps
         run: |
