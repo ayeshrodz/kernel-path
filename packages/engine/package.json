@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/ubuntu-sans": "^5.3.1",
+    "@fontsource-variable/ubuntu-sans": "^6.0.0",
     "@kernel-path/schema": "*",
     "ajv": "^8.20.0",
     "lucide-react": "^1.94.0",
