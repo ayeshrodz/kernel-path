@@ -15,10 +15,10 @@
     "@kernel-path/lab": "*",
     "@kernel-path/schema": "*",
     "@markdoc/markdoc": "^0.7.0",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "github-slugger": "^2.0.0",
-    "shiki": "^4.6.1",
+    "shiki": "^4.8.2",
     "yaml": "^2.9.1"
   }
 }
